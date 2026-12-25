@@ -1,6 +1,18 @@
 from cart import Cart
 
 
+def test_count_empty_cart():
+    cart = Cart()
+    assert cart.count() == 0
+
+
+def test_count_items():
+    cart = Cart()
+    cart.add("pen", 10, 3)
+    cart.add("book", 20, 2)
+    assert cart.count() == 5
+
+
 def test_total():
     cart = Cart()
     cart.add("pen", 10, 3)
