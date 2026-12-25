@@ -6,6 +6,34 @@ class Cart:
     def add(self, name, price, quantity=1):
         self.items.append((name, price, quantity))
 
+    def remove_item(self, name, quantity=None):
+        matching = [item for item in self.items if item[0] == name]
+        if not matching:
+            raise ValueError("Item not in cart: {!r}".format(name))
+        if quantity is None:
+            self.items = [item for item in self.items if item[0] != name]
+            return
+        if not isinstance(quantity, int) or isinstance(quantity, bool) or quantity <= 0:
+            raise ValueError(
+                "Removal quantity must be a positive integer: {!r}".format(quantity))
+        available = sum(item[2] for item in matching)
+        if quantity > available:
+            raise ValueError(
+                "Cannot remove {} of {!r}; only {} in cart".format(
+                    quantity, name, available))
+        remaining = quantity
+        new_items = []
+        for item_name, price, item_quantity in self.items:
+            if item_name != name or remaining == 0:
+                new_items.append((item_name, price, item_quantity))
+                continue
+            if item_quantity <= remaining:
+                remaining -= item_quantity
+            else:
+                new_items.append((item_name, price, item_quantity - remaining))
+                remaining = 0
+        self.items = new_items
+
     def count(self):
         return sum(quantity for _, _, quantity in self.items)
 
