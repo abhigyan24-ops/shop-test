@@ -27,3 +27,20 @@ class Cart:
         if self._discount_code == "SAVE25" and self.total() >= 100:
             return self.total() * 0.75
         return self.total()
+
+    def receipt(self):
+        if not self.items:
+            return "Total: $0.00"
+        lines = []
+        for name, price, quantity in self.items:
+            line_total = price * quantity
+            lines.append(
+                "{} x{}: ${:.2f}".format(name, quantity, line_total))
+        total = self.total()
+        final_total = self.discounted_total()
+        if final_total < total:
+            discount_amount = total - final_total
+            lines.append("Discount ({}): -${:.2f}".format(
+                self._discount_code, discount_amount))
+        lines.append("Total: ${:.2f}".format(final_total))
+        return "\n".join(lines)
