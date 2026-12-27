@@ -16,7 +16,9 @@ You can apply discount codes to the cart using `apply_discount(code)`:
 quantity and line total, a discount line appears only when a discount is
 applied, and the final total is always shown:
 
-```python
+```python example.py
+from cart import Cart
+
 cart = Cart()
 cart.add("pen", 2.5, 2)
 cart.apply_discount("SAVE10")
