@@ -68,3 +68,90 @@ def test_unknown_code_raises():
         else:
             raise AssertionError(
                 "apply_discount({!r}) should raise ValueError".format(bad))
+
+
+def test_remove_item_missing_raises():
+    cart = Cart()
+    cart.add("pen", 10, 3)
+    try:
+        cart.remove_item("apples")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("remove_item('apples') should raise ValueError")
+
+
+def test_remove_item_without_quantity_removes_all():
+    cart = Cart()
+    cart.add("apples", 2, 3)
+    cart.add("bread", 4, 1)
+    cart.remove_item("apples")
+    assert cart.count() == 1
+    assert cart.total() == 4
+    assert all(name != "apples" for name, _, _ in cart.items)
+
+
+def test_remove_item_with_quantity_removes_exactly_that_many():
+    cart = Cart()
+    cart.add("apples", 2, 5)
+    cart.add("bread", 4, 1)
+    cart.remove_item("apples", 2)
+    assert cart.count() == 4
+    assert cart.total() == 10
+
+
+def test_remove_item_across_multiple_entries():
+    cart = Cart()
+    cart.add("apples", 2, 2)
+    cart.add("apples", 3, 2)
+    cart.remove_item("apples", 3)
+    assert cart.count() == 1
+    assert cart.total() == 3
+
+
+def test_remove_item_more_than_available_raises_without_changing_cart():
+    cart = Cart()
+    cart.add("apples", 2, 2)
+    try:
+        cart.remove_item("apples", 3)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("remove_item should raise ValueError")
+    assert cart.count() == 2
+    assert cart.total() == 4
+
+
+def test_remove_item_invalid_quantity_raises():
+    cart = Cart()
+    cart.add("apples", 2, 2)
+    for bad in (0, -1, 1.5, True):
+        try:
+            cart.remove_item("apples", bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(
+                "remove_item(quantity={!r}) should raise ValueError".format(bad))
+    assert cart.count() == 2
+
+
+def test_remove_item_updates_total_with_save10():
+    cart = Cart()
+    cart.add("apples", 10, 4)
+    cart.apply_discount("SAVE10")
+    cart.remove_item("apples", 1)
+    assert cart.total() == 30
+    assert cart.discounted_total() == 27.0
+
+
+def test_remove_item_updates_discounted_total_with_save25():
+    cart = Cart()
+    cart.add("apples", 25, 5)  # total 125
+    cart.apply_discount("SAVE25")
+    cart.remove_item("apples", 1)  # total 100
+    assert cart.total() == 100
+    assert cart.discounted_total() == 75.0
+    cart.remove_item("apples", 1)  # total 75, below SAVE25 threshold
+    assert cart.total() == 75
+    assert cart.discounted_total() == 75
