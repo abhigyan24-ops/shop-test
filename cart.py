@@ -34,6 +34,9 @@ class Cart:
                 remaining = 0
         self.items = new_items
 
+    def is_empty(self):
+        return len(self.items) == 0
+
     def count(self):
         return sum(quantity for _, _, quantity in self.items)
 
