@@ -34,6 +34,10 @@ class Cart:
                 remaining = 0
         self.items = new_items
 
+    def clear(self):
+        self.items = []
+        self._discount_code = None
+
     def is_empty(self):
         return len(self.items) == 0
 
